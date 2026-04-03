@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CodeFuture — IT-платформа нового поколения</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0A0F1D;
+            color: #E2E8F0;
+            line-height: 1.5;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.3s, color 0.2s;
+        }
+        /* Светлая тема */
+        body.light {
+            background: #F1F5F9;
+            color: #0F172A;
+        }
+        body.light .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(100, 116, 139, 0.2);
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+        }
+        body.light .code-editor,
+        body.light .output-console,
+        body.light .runner-canvas {
+            background: #FFFFFF;
+            color: #0F172A;
+            border-color: #CBD5E1;
+        }
+        body.light .btn-outline {
+            border-color: #4F46E5;
+            color: #1E293B;
+        }
+        body.light .nav-link {
+            color: #334155;
+        }
+        body.light .nav-link.active, body.light .nav-link:hover {
+            color: #4F46E5;
+        }
+        body.light .leaderboard-entry {
+            border-bottom-color: #E2E8F0;
+        }
+        body.light .quiz-options button {
+            background: #E2E8F0;
+            color: #0F172A;
+        }
+        /* Исправление для викторины на светлой теме: код-редактор и текст */
+        body.light #quizQuestion {
+            background: #FFFFFF !important;
+            color: #0F172A !important;
+            border-color: #4F46E5 !important;
+        }
+        /* Анимированный фон с двоичным кодом */
+        .binary-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.08;
+            font-family: monospace;
+            font-size: 14px;
+            white-space: pre;
+            overflow: hidden;
+        }
+        body.light .binary-bg {
+            opacity: 0.03;
+        }
+        .content {
+            position: relative;
+            z-index: 2;
+        }
+        /* Стили */
+        .glass-card {
+            background: rgba(18, 25, 45, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            border: 1px solid rgba(79, 70, 229, 0.3);
+            padding: 1.8rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.3);
+        }
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 25px 40px -12px rgba(79,70,229,0.25);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(79,70,229,0.4);
+        }
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 18px rgba(79,70,229,0.6);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #4F46E5;
+            padding: 10px 24px;
+            border-radius: 40px;
+            color: #E2E8F0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-outline:hover {
+            background: rgba(79,70,229,0.2);
+        }
+        header {
+            background: rgba(10, 15, 29, 0.85);
+            backdrop-filter: blur(16px);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(79,70,229,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        body.light header {
+            background: rgba(255, 255, 255, 0.85);
+            border-bottom-color: rgba(79,70,229,0.2);
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #A855F7, #4F46E5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+        nav {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav-link {
+            color: #CBD5E1;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #A855F7;
+        }
+        .auth-buttons {
+            display: flex;
+            gap: 0.8rem;
+        }
+        .profile-icon {
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #A855F7;
+        }
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: #E2E8F0;
+            margin-left: 0.5rem;
+        }
+        body.light .theme-toggle {
+            color: #1E293B;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 2rem;
+        }
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .active-page {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .code-editor {
+            background: #0F1422;
+            border-radius: 20px;
+            padding: 1.2rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            width: 100%;
+            min-height: 200px;
+            color: #E2E8F0;
+            border: 1px solid #334155;
+            resize: vertical;
+        }
+        .output-console {
+            background: #0A0F1D;
+            border-radius: 16px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            border-left: 3px solid #4F46E5;
+        }
+        .lesson-card {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 28px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #334155;
+        }
+        .lesson-card:hover {
+            transform: translateY(-6px);
+            border-color: #4F46E5;
+        }
+        .lesson-img {
+            height: 140px;
+            background: linear-gradient(145deg, #1E293B, #0F172A);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+        .leaderboard-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.7rem;
+            border-bottom: 1px solid #334155;
+        }
+        .badge {
+            background: #7C3AED;
+            border-radius: 40px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .game-area {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 28px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .quiz-options button {
+            background: #1E293B;
+            border: none;
+            padding: 8px 16px;
+            margin: 6px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .quiz-options button:hover {
+            background: #4F46E5;
+        }
+        .runner-canvas {
+            background: #0A0F1D;
+            border-radius: 24px;
+            display: block;
+            margin: 0 auto;
+            cursor: pointer;
+            border: 1px solid #334155;
+        }
+        footer {
+            background: rgba(10, 15, 29, 0.9);
+            padding: 2rem;
+            text-align: center;
+            margin-top: 3rem;
+            border-top: 1px solid #1E293B;
+        }
+        body.light footer {
+            background: rgba(255, 255, 255, 0.9);
+            border-top-color: #CBD5E1;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-card {
+            background: #0F172A;
+            border-radius: 32px;
+            padding: 2rem;
+            max-width: 450px;
+            width: 90%;
+            border: 1px solid #4F46E5;
+        }
+        body.light .modal-card {
+            background: #FFFFFF;
+            border-color: #4F46E5;
+        }
+        .modal-card input {
+            width: 100%;
+            margin: 0.8rem 0;
+            padding: 12px;
+            border-radius: 28px;
+            background: #1E293B;
+            border: 1px solid #334155;
+            color: white;
+        }
+        body.light .modal-card input {
+            background: #F1F5F9;
+            color: #0F172A;
+            border-color: #CBD5E1;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #4F46E5;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            z-index: 1100;
+            animation: fadeOut 2.5s forwards;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: translateY(0);}
+            80% { opacity: 1;}
+            100% { opacity: 0; visibility: hidden;}
+        }
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            nav { gap: 0.8rem; }
+            .glass-card { padding: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="binary-bg" id="binaryBg"></div>
+<div class="content">
+    <header>
+        <div class="logo">⟨/⟩ CodeFuture</div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
+            <nav id="mainNav">
+                <a href="#home" class="nav-link active" data-page="home">🏠 Главная</a>
+                <a href="#lessons" class="nav-link" data-page="lessons" style="display: none;">📚 Уроки</a>
+                <a href="#playground" class="nav-link" data-page="playground" style="display: none;">⚡ Код-площадка</a>
+                <a href="#leaderboard" class="nav-link" data-page="leaderboard" style="display: none;">🏆 Рейтинг</a>
+                <a href="#profile" class="nav-link" data-page="profile" style="display: none;">👤 Профиль</a>
+            </nav>
+            <div id="authButtons">
+                <button id="showRegisterBtn" class="btn-outline">Регистрация</button>
+                <button id="showLoginBtn" class="btn-outline">Вход</button>
+            </div>
+            <div id="profileIcon" style="display: none;">
+                <i class="fas fa-user-circle profile-icon" id="profileIconBtn"></i>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Главная страница (доступна без регистрации) -->
+        <div id="home" class="page active-page">
+            <div class="glass-card" style="text-align: center; margin-bottom: 2rem;">
+                <h1 style="font-size: 2.5rem; background: linear-gradient(135deg,#A855F7,#4F46E5); -webkit-background-clip:text; background-clip:text; color:transparent;">Стань разработчиком с нуля</h1>
+                <p style="margin-top: 1rem;">Интерактивные уроки, игры, редактор кода и система прогресса — всё в одном месте.</p>
+                <button id="guestStartBtn" class="btn-primary" style="margin-top: 1.5rem;">🚀 Начать обучение</button>
+            </div>
+            <!-- Две мини-игры -->
+            <div class="grid-2col">
+                <div class="glass-card">
+                    <h3><i class="fas fa-brain"></i> Код-викторина</h3>
+                    <div id="quizQuestion" class="code-editor" style="min-height: auto; background:#0A0F1D;">Загрузка...</div>
+                    <div id="quizOptions" class="quiz-options" style="margin-top: 1rem;"></div>
+                    <p id="quizResult" style="margin-top: 0.5rem;"></p>
+                </div>
+                <div class="glass-card">
+                    <h3><i class="fas fa-biohazard"></i> Битва с вирусами</h3>
+                    <canvas id="runnerCanvas" class="runner-canvas" width="600" height="200" style="width:100%; max-width:600px; height:auto;"></canvas>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                        <span>Счёт: <span id="runnerScore">0</span></span>
+                        <button id="startGameBtn" class="btn-primary">▶ Старт</button>
+                        <button id="resetRunnerBtn" class="btn-outline">↻ Заново</button>
+                    </div>
+                    <!-- Таблица лидеров игры -->
+                    <div style="margin-top: 1.5rem;">
+                        <h4>🏅 Лучшие результаты в игре</h4>
+                        <div id="gameLeaderboardList" style="margin-top: 0.5rem;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card">
+                <h2>📘 О платформе CodeFuture</h2>
+                <p>Современный подход к обучению программированию. Мы объединили геймификацию, реальные задачи и сообщество. Регистрируйся, получай очки, повышай уровень и становись востребованным IT-специалистом.</p>
+                <div style="margin-top: 1rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <span><i class="fas fa-code"></i> 10+ уроков</span>
+                    <span><i class="fas fa-gamepad"></i> 2 игры</span>
+                    <span><i class="fas fa-chart-line"></i> Рейтинг</span>
+                    <span><i class="fas fa-certificate"></i> Сертификаты</span>
+                </div>
+            </div>
+            <div class="glass-card">
+                <h3>📞 Контакты</h3>
+                <p>📧 support@codefuture.ru | 📞 +7(988)151-78-38 | <i class="fab fa-telegram"></i> @codefuture_bot</p>
+            </div>
+        </div>
+
+        <!-- Страницы для авторизованных -->
+        <div id="lessons" class="page"><div class="glass-card"><h2>🎓 Уроки программирования</h2><div id="lessonsGrid" class="grid-2col" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));"></div></div></div>
+        <div id="playground" class="page"><div class="glass-card"><h2>⚡ Интерактивный редактор кода</h2><textarea id="codePlayground" class="code-editor" placeholder='// Напиши JavaScript код\nconsole.log("Привет, CodeFuture!");'></textarea><button id="runCodeBtn" class="btn-primary" style="margin-top:1rem;">Запустить</button><div id="codeOutput" class="output-console"></div><button id="checkTaskBtn" class="btn-outline" style="margin-top:1rem;">Проверить задание (+10 очков)</button></div></div>
+        <div id="leaderboard" class="page"><div class="glass-card"><h2>🏆 Таблица лидеров</h2><div id="leaderboardList"></div></div></div>
+        <div id="profile" class="page">
+            <div class="glass-card">
+                <h2>👤 Мой профиль</h2>
+                <div id="profileInfo"></div>
+                <button id="logoutBtn" class="btn-outline" style="margin-top: 1rem;">🚪 Выйти из аккаунта</button>
+                <button id="resetProgressBtn" class="btn-outline" style="margin-top: 1rem; margin-left: 1rem;">Сбросить прогресс</button>
+            </div>
+        </div>
+    </main>
+    <footer><p>© 2025 CodeFuture — обучение, которое вдохновляет</p></footer>
+</div>
+
+<div id="authModal" class="modal">
+    <div class="modal-card">
+        <h2 id="modalTitle">Регистрация</h2>
+        <input type="text" id="authLogin" placeholder="Email или логин">
+        <input type="password" id="authPassword" placeholder="Пароль (мин 4 символа)">
+        <input type="text" id="authPromo" placeholder="Промокод (опционально)" style="display:none;">
+        <button id="modalSubmitBtn" class="btn-primary" style="width:100%;">Зарегистрироваться</button>
+        <button id="modalCloseBtn" class="btn-outline" style="width:100%; margin-top:0.5rem;">Закрыть</button>
+    </div>
+</div>
+
+<script>
+    // ----------------------------- ГЛОБАЛЬНАЯ СИСТЕМА ДАННЫХ -----------------------------
+    let currentUser = null;
+    let users = JSON.parse(localStorage.getItem('codefuture_users')) || [];
+    let currentMode = 'register'; // register / login
+
+    // Таблица лидеров для игры "Битва с вирусами"
+    let gameLeaderboard = JSON.parse(localStorage.getItem('virus_game_leaderboard')) || [];
+
+    function updateGameLeaderboard(score) {
+        if(!currentUser) return;
+        let existing = gameLeaderboard.find(entry => entry.name === currentUser.login);
+        if(existing) {
+            if(score > existing.score) existing.score = score;
+        } else {
+            gameLeaderboard.push({ name: currentUser.login, score: score });
+        }
+        gameLeaderboard.sort((a,b) => b.score - a.score);
+        gameLeaderboard = gameLeaderboard.slice(0, 10);
+        localStorage.setItem('virus_game_leaderboard', JSON.stringify(gameLeaderboard));
+        renderGameLeaderboard();
+    }
+
+    function renderGameLeaderboard() {
+        let container = document.getElementById('gameLeaderboardList');
+        if(!container) return;
+        if(gameLeaderboard.length === 0) {
+            container.innerHTML = '<p>Нет результатов. Сыграйте и станьте лучшим!</p>';
+            return;
+        }
+        let html = '';
+        gameLeaderboard.forEach((entry, idx) => {
+            html += `<div class="leaderboard-entry"><span>${idx+1}. ${entry.name}</span><span>${entry.score} 🦠</span></div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function showToast(msg) {
+        let t = document.createElement('div'); t.className = 'toast'; t.innerText = msg; document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2500);
+    }
+
+    function saveUsers() { localStorage.setItem('codefuture_users', JSON.stringify(users)); }
+
+    function addPoints(amount) {
+        if(!currentUser) return false;
+        currentUser.points += amount;
+        let newLevel = Math.floor(currentUser.points / 100) + 1;
+        if(newLevel > currentUser.level) {
+            currentUser.level = newLevel;
+            currentUser.badges.push(`🏅 Уровень ${newLevel}`);
+            showToast(`🎉 Поздравляем! Вы достигли ${newLevel} уровня!`);
+        }
+        let idx = users.findIndex(u => u.login === currentUser.login);
+        if(idx !== -1) users[idx] = currentUser;
+        saveUsers();
+        if(document.getElementById('profileInfo')) renderProfile();
+        if(document.getElementById('leaderboardList')) renderLeaderboard();
+        return true;
+    }
+
+    function openModal(mode) {
+        currentMode = mode;
+        const modal = document.getElementById('authModal');
+        const title = document.getElementById('modalTitle');
+        const promoField = document.getElementById('authPromo');
+        const submitBtn = document.getElementById('modalSubmitBtn');
+        if(mode === 'register') {
+            title.innerText = 'Регистрация';
+            promoField.style.display = 'block';
+            submitBtn.innerText = 'Зарегистрироваться';
+        } else {
+            title.innerText = 'Вход';
+            promoField.style.display = 'none';
+            submitBtn.innerText = 'Войти';
+        }
+        modal.style.display = 'flex';
+    }
+
+    document.getElementById('modalCloseBtn').onclick = () => document.getElementById('authModal').style.display = 'none';
+    document.getElementById('modalSubmitBtn').onclick = () => {
+        const login = document.getElementById('authLogin').value.trim();
+        const pass = document.getElementById('authPassword').value;
+        if(currentMode === 'register') {
+            const promo = document.getElementById('authPromo').value.trim();
+            if(!login || pass.length < 4) { showToast('Заполните логин и пароль (мин 4 символа)'); return; }
+            if(users.find(u => u.login === login)) { showToast('Пользователь уже существует'); return; }
+            let newUser = {
+                login, password: pass, points: 0, level: 1, badges: [], lessonsCompleted: [],
+                gamesScore: 0
+            };
+            users.push(newUser);
+            saveUsers();
+            showToast('Регистрация успешна! Теперь войдите.');
+            openModal('login');
+        } else {
+            const user = users.find(u => u.login === login && u.password === pass);
+            if(user) {
+                currentUser = user;
+                localStorage.setItem('codefuture_current', login);
+                document.getElementById('authModal').style.display = 'none';
+                updateAuthUI();
+                showToast(`Добро пожаловать, ${login}!`);
+                loadAuthorizedContent();
+                renderGameLeaderboard(); // обновить таблицу игры
+            } else { showToast('Неверный логин или пароль'); }
+        }
+    };
+
+    function logout() {
+        currentUser = null;
+        localStorage.removeItem('codefuture_current');
+        updateAuthUI();
+        // Принудительно переключаемся на главную
+        window.location.hash = 'home';
+        showPage('home');
+        showToast('Вы вышли из аккаунта');
+        // Сбросить состояние игры (чтобы не было активной игры)
+        if(typeof resetGameState === 'function') resetGameState();
+    }
+
+    function updateAuthUI() {
+        const authDiv = document.getElementById('authButtons');
+        const profileIconDiv = document.getElementById('profileIcon');
+        const navLinks = document.querySelectorAll('.nav-link');
+        if(currentUser) {
+            authDiv.style.display = 'none';
+            profileIconDiv.style.display = 'block';
+            navLinks.forEach(link => {
+                let page = link.getAttribute('data-page');
+                if(page !== 'home') link.style.display = 'inline-block';
+            });
+        } else {
+            authDiv.style.display = 'flex';
+            profileIconDiv.style.display = 'none';
+            navLinks.forEach(link => {
+                let page = link.getAttribute('data-page');
+                if(page !== 'home') link.style.display = 'none';
+            });
+            if(window.location.hash && window.location.hash.slice(1) !== 'home') window.location.hash = 'home';
+            showPage('home');
+        }
+    }
+
+    function renderProfile() {
+        if(!currentUser) return;
+        const div = document.getElementById('profileInfo');
+        div.innerHTML = `
+            <p><strong>Логин:</strong> ${currentUser.login}</p>
+            <p><strong>Уровень:</strong> ${currentUser.level}</p>
+            <p><strong>Очки:</strong> ${currentUser.points}</p>
+            <p><strong>Достижения:</strong> ${currentUser.badges.join(', ') || 'Нет'}</p>
+            <p><strong>Пройдено уроков:</strong> ${currentUser.lessonsCompleted.length}/10</p>
+        `;
+    }
+
+    function renderLeaderboard() {
+        let sorted = [...users].sort((a,b)=>b.points - a.points).slice(0,15);
+        let html = sorted.map((u,i)=>`<div class="leaderboard-entry"><span>${i+1}. ${u.login}</span><span>${u.points} ⭐</span></div>`).join('');
+        document.getElementById('leaderboardList').innerHTML = html || 'Нет данных';
+    }
+
+    // Уроки
+    const lessonsData = [
+        { title: "Основы переменных", icon: "📦", videoId: "3aG2UfW7f1I" },
+        { title: "Условные операторы", icon: "⚖️", videoId: "4ZzYz2qVhRc" },
+        { title: "Циклы for/while", icon: "🔄", videoId: "6DlQ4fH4lWE" },
+        { title: "Массивы и объекты", icon: "📚", videoId: "1xR9d1q7bLQ" },
+        { title: "Функции", icon: "⚙️", videoId: "FODT0cM9ZGo" },
+        { title: "DOM манипуляции", icon: "🌐", videoId: "5fb2aPlgoys" },
+        { title: "События", icon: "🎯", videoId: "8JjW7Q7k6cA" },
+        { title: "Асинхронность", icon: "⏳", videoId: "8aGhZQkoFbQ" },
+        { title: "Работа с API", icon: "🔌", videoId: "3PHXvlTqU6s" },
+        { title: "Финальный проект", icon: "🚀", videoId: "3aG2UfW7f1I" }
+    ];
+    function renderLessons() {
+        const grid = document.getElementById('lessonsGrid');
+        if(!grid) return;
+        grid.innerHTML = lessonsData.map((l,idx) => `
+            <div class="lesson-card" data-lesson="${idx}">
+                <div class="lesson-img">${l.icon}</div>
+                <div class="lesson-info" style="padding:1rem;"><h3>${l.title}</h3><p>Нажми для просмотра</p></div>
+            </div>
+        `).join('');
+        document.querySelectorAll('.lesson-card').forEach(card => {
+            card.onclick = () => {
+                let idx = card.getAttribute('data-lesson');
+                let videoId = lessonsData[idx].videoId;
+                let modalVideo = document.getElementById('videoModal');
+                if(!modalVideo) {
+                    let div = document.createElement('div'); div.id = 'videoModal'; div.className = 'modal';
+                    div.innerHTML = `<div class="modal-card"><button id="closeVideoBtn" style="float:right; background:none; border:none; color:white; font-size:1.5rem;">&times;</button><iframe id="videoFrame" width="100%" height="300" frameborder="0" allowfullscreen></iframe></div>`;
+                    document.body.appendChild(div);
+                    document.getElementById('closeVideoBtn').onclick = () => { div.style.display = 'none'; document.getElementById('videoFrame').src = ''; };
+                    modalVideo = div;
+                }
+                document.getElementById('videoFrame').src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+                modalVideo.style.display = 'flex';
+                if(!currentUser.lessonsCompleted.includes(idx)) {
+                    currentUser.lessonsCompleted.push(idx);
+                    addPoints(15);
+                    showToast(`+15 очков за изучение урока!`);
+                    let idxU = users.findIndex(u=>u.login === currentUser.login);
+                    if(idxU !== -1) users[idxU] = currentUser;
+                    saveUsers();
+                }
+            };
+        });
+    }
+
+    function initPlayground() {
+        document.getElementById('runCodeBtn').onclick = () => {
+            let code = document.getElementById('codePlayground').value;
+            try {
+                let result = eval(code);
+                document.getElementById('codeOutput').innerHTML = `> ${String(result)}`;
+            } catch(e) { document.getElementById('codeOutput').innerHTML = `Ошибка: ${e.message}`; }
+        };
+        document.getElementById('checkTaskBtn').onclick = () => {
+            let code = document.getElementById('codePlayground').value;
+            if(code.includes('console.log') || code.includes('alert') || code.includes('return')) {
+                addPoints(10);
+                showToast('✅ Задание принято! +10 очков');
+            } else { showToast('Напишите осмысленный код, например console.log("Hello")'); }
+        };
+    }
+
+    // Викторина
+    const quizBank = [
+        { text: "console.log(typeof null);", options: ["'null'","'object'","'undefined'","'number'"], correct: "'object'" },
+        { text: "console.log(0 == false);", options: ["true","false","undefined","TypeError"], correct: "true" },
+        { text: "console.log([] + []);", options: ["''","[]","0","undefined"], correct: "''" },
+        { text: "console.log(1 + '2' + 3);", options: ["'123'","6","'15'","NaN"], correct: "'123'" },
+        { text: "console.log(!!'false');", options: ["true","false","undefined","NaN"], correct: "true" }
+    ];
+    let currentQuiz = null;
+    function loadRandomQuiz() {
+        let idx = Math.floor(Math.random() * quizBank.length);
+        currentQuiz = { ...quizBank[idx] };
+        document.getElementById('quizQuestion').innerText = currentQuiz.text;
+        let optsDiv = document.getElementById('quizOptions');
+        optsDiv.innerHTML = '';
+        currentQuiz.options.forEach(opt => {
+            let btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => {
+                if(opt === currentQuiz.correct) {
+                    document.getElementById('quizResult').innerHTML = '✅ Верно! +5 очков';
+                    if(currentUser) addPoints(5);
+                    else showToast('Правильно! Зарегистрируйся, чтобы получать очки');
+                } else {
+                    document.getElementById('quizResult').innerHTML = `❌ Неверно. Правильно: ${currentQuiz.correct}`;
+                }
+            };
+            optsDiv.appendChild(btn);
+        });
+    }
+    loadRandomQuiz();
+
+    // Игра раннер с кнопкой Старт
+    const canvas = document.getElementById('runnerCanvas');
+    const ctx = canvas.getContext('2d');
+    let gameRunning = false;
+    let score = 0;
+    let frame;
+    let player = { x: 50, y: 0, width: 22, height: 22, velY: 0, jumping: false };
+    let obstacles = [];
+    let frameCounter = 0, spawnGap = 65, gravity = 0.8, jumpPower = -10;
+    const groundY = canvas.height - 35;
+    function resizeCanvas() { canvas.width = 600; canvas.height = 200; player.y = groundY - player.height; }
+    resizeCanvas();
+
+    function resetGameState() {
+        if(frame) cancelAnimationFrame(frame);
+        gameRunning = false;
+        score = 0;
+        obstacles = [];
+        frameCounter = 0;
+        player.y = groundY - player.height;
+        player.velY = 0;
+        player.jumping = false;
+        document.getElementById('runnerScore').innerText = score;
+        drawStatic();
+    }
+
+    function drawStatic() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = '#2D3A5E'; ctx.fillRect(0, groundY, canvas.width, 3);
+        ctx.font = `bold ${player.height-2}px monospace`; ctx.fillStyle = '#A855F7'; ctx.fillText("0101", player.x, player.y+player.height-4);
+        ctx.font = 'bold 14px Inter'; ctx.fillStyle = '#F59E0B'; ctx.fillText("Нажми СТАРТ", canvas.width/2-50, 40);
+    }
+
+    function startGame() {
+        if(gameRunning) return;
+        resetGameState();
+        gameRunning = true;
+        score = 0;
+        obstacles = [];
+        frameCounter = 0;
+        document.getElementById('runnerScore').innerText = score;
+        gameLoop();
+    }
+
+    function spawnObstacle() { obstacles.push({ x: canvas.width, y: groundY - 18, width: 16, height: 18 }); }
+    function updateRunner() {
+        if(!gameRunning) return;
+        player.velY += gravity;
+        player.y += player.velY;
+        if(player.y >= groundY - player.height) { player.y = groundY - player.height; player.velY = 0; player.jumping = false; }
+        frameCounter++;
+        if(frameCounter >= spawnGap) { frameCounter = 0; spawnObstacle(); spawnGap = Math.max(45, 65 - Math.floor(score / 200)); }
+        for(let i=0; i<obstacles.length; i++) {
+            obstacles[i].x -= 5;
+            if(player.x < obstacles[i].x+obstacles[i].width && player.x+player.width > obstacles[i].x && player.y+player.height > obstacles[i].y && player.y < obstacles[i].y+obstacles[i].height) {
+                gameRunning = false;
+                showToast("Игра окончена! Счёт: " + score);
+                if(currentUser && score > 0) {
+                    updateGameLeaderboard(score);
+                    addPoints(Math.floor(score/2));
+                }
+                drawStatic();
+                return;
+            }
+            if(obstacles[i].x+obstacles[i].width < 0) { obstacles.splice(i,1); score++; document.getElementById('runnerScore').innerText = score; i--; }
+        }
+    }
+    function drawRunner() {
+        if(!gameRunning) return;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = '#2D3A5E'; ctx.fillRect(0, groundY, canvas.width, 3);
+        ctx.font = `bold ${player.height-2}px monospace`; ctx.fillStyle = '#A855F7'; ctx.fillText("0101", player.x, player.y+player.height-4);
+        for(let obs of obstacles) { ctx.fillStyle = '#EF4444'; ctx.font = '18px monospace'; ctx.fillText("🦠", obs.x, obs.y+16); ctx.fillRect(obs.x+2, obs.y+12, 10, 8); }
+    }
+    function gameLoop() { updateRunner(); drawRunner(); if(gameRunning) frame = requestAnimationFrame(gameLoop); }
+    function jumpRunner() { if(gameRunning && !player.jumping && player.y >= groundY - player.height - 1) { player.velY = jumpPower; player.jumping = true; } }
+    document.addEventListener('keydown', (e) => { if(e.code === 'Space') { e.preventDefault(); jumpRunner(); } });
+    canvas.addEventListener('click', () => jumpRunner());
+    document.getElementById('startGameBtn').onclick = startGame;
+    document.getElementById('resetRunnerBtn').onclick = () => { resetGameState(); };
+    resetGameState();
+
+    function loadAuthorizedContent() {
+        renderProfile();
+        renderLeaderboard();
+        renderLessons();
+        initPlayground();
+        renderGameLeaderboard();
+    }
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById(pageId).classList.add('active-page');
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        let activeLink = document.querySelector(`.nav-link[data-page="${pageId}"]`);
+        if(activeLink) activeLink.classList.add('active');
+    }
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.onclick = (e) => {
+            e.preventDefault();
+            let page = link.getAttribute('data-page');
+            if(!currentUser && page !== 'home') { showToast('Сначала зарегистрируйтесь или войдите'); return; }
+            showPage(page);
+            window.location.hash = page;
+        };
+    });
+    window.addEventListener('hashchange', () => {
+        let hash = window.location.hash.slice(1);
+        if(!hash) hash = 'home';
+        if(!currentUser && hash !== 'home') hash = 'home';
+        showPage(hash);
+    });
+    if(window.location.hash && window.location.hash.slice(1) !== 'home' && !currentUser) window.location.hash = 'home';
+    else if(window.location.hash) showPage(window.location.hash.slice(1));
+    else showPage('home');
+
+    document.getElementById('showRegisterBtn').onclick = () => openModal('register');
+    document.getElementById('showLoginBtn').onclick = () => openModal('login');
+    document.getElementById('profileIconBtn').onclick = () => { showPage('profile'); window.location.hash = 'profile'; };
+    document.getElementById('guestStartBtn').onclick = () => { showToast('Зарегистрируйтесь для полного доступа к урокам и рейтингу!'); openModal('register'); };
+    document.getElementById('resetProgressBtn').onclick = () => {
+        if(currentUser) { currentUser.points = 0; currentUser.level = 1; currentUser.badges = []; currentUser.lessonsCompleted = []; addPoints(0); renderProfile(); showToast('Прогресс сброшен'); }
+    };
+    document.getElementById('logoutBtn').onclick = () => { logout(); };
+
+    // Тёмная/светлая тема
+    const themeToggle = document.getElementById('themeToggle');
+    if(localStorage.getItem('theme') === 'light') document.body.classList.add('light');
+    themeToggle.onclick = () => {
+        document.body.classList.toggle('light');
+        localStorage.setItem('theme', document.body.classList.contains('light') ? 'light' : 'dark');
+        themeToggle.innerHTML = document.body.classList.contains('light') ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    };
+    themeToggle.innerHTML = document.body.classList.contains('light') ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+
+    let savedLogin = localStorage.getItem('codefuture_current');
+    if(savedLogin) {
+        let user = users.find(u => u.login === savedLogin);
+        if(user) { currentUser = user; updateAuthUI(); loadAuthorizedContent(); }
+    }
+    updateAuthUI();
+    renderGameLeaderboard();
+
+    function generateBinaryBackground() {
+        let bg = document.getElementById('binaryBg');
+        let html = '';
+        for(let i=0;i<150;i++) html += Math.random() > 0.5 ? '1' : '0';
+        bg.innerText = html + ' ' + html + ' ' + html;
+        setInterval(() => {
+            let newHtml = '';
+            for(let i=0;i<150;i++) newHtml += Math.random() > 0.5 ? '1' : '0';
+            bg.innerText = newHtml + ' ' + newHtml;
+        }, 3000);
+    }
+    generateBinaryBackground();
+</script>
+</body>
+</html>
